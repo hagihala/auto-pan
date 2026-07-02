@@ -139,6 +139,11 @@ function main(common, settings, progress, data) {
         container.appendChild(row);
     } {
         const row = settings.createRow(row_class);
+        row.appendChild(settings.createLabel(cell_class, 'Prevent clipping'));
+        row.appendChild(settings.createToggle(cell_class, toggle_class, label_class, 'gainCompensation', data.gainCompensation, common.defaultGainCompensation, common.value));
+        container.appendChild(row);
+    } {
+        const row = settings.createRow(row_class);
         row.appendChild(settings.createLabel(cell_class, 'Adjust primary monitor'));
         const { div, input } = settings.createToggle2(cell_class, toggle_class, label_class, 'multimonitor', data.multimonitor, common.defaultMultimonitor, common.value)
         row.appendChild(div);

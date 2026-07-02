@@ -1,4 +1,4 @@
-export const storage = ['enabled', 'panRate', 'pan2d', 'multimonitor', 'multimonitor_all'];
+export const storage = ['enabled', 'panRate', 'pan2d', 'multimonitor', 'multimonitor_all', 'gainCompensation'];
 
 export const defaultEnabled = true;
 
@@ -10,6 +10,7 @@ export const stepPanRate = 0.05;
 export const defaultPan2d = false;
 export const defaultMultimonitor = false;
 export const defaultMultimonitor_all = false;
+export const defaultGainCompensation = true;
 
 export function value(value, defaultValue) {
     return value === undefined ? defaultValue : value;

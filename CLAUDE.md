@@ -27,13 +27,19 @@ loaded directly by Chrome.
 
 Three runtime contexts communicate via `chrome.runtime` messaging and `chrome.storage.local`:
 
-- **`content.js`** — injected into every frame at `document_start`. On a 100ms interval it attaches a
-  Web Audio graph (`MediaElementSource → panner → gain → destination`) to any not-yet-processed media,
-  then recomputes the pan from the current window position. It cannot read window/display geometry
-  directly, so it asks `background.js` for it.
-- **`background.js`** — service worker. Answers geometry queries only: `GetCurrentWindow`
-  (`chrome.windows.get`), `GetCenterPrimary` / `GetCenterAll` (`chrome.system.display.getInfo`).
-  Content scripts have no access to these APIs, which is the reason this worker exists.
+- **`content.js`** — injected into every frame at `document_start`. Detects media with a
+  `MutationObserver` (plus an initial scan) and attaches a Web Audio graph
+  (`MediaElementSource → panner → gain → destination`) to each. It recomputes the pan only when
+  something changes — on load, on a settings change, or when `background.js` pings it that the window
+  bounds or display config changed. It cannot read window/display geometry directly, so it asks
+  `background.js` for it (`GetCurrentWindow` etc.).
+- **`background.js`** — service worker. (1) Answers geometry queries: `GetCurrentWindow`
+  (`chrome.windows.get`), `GetCenterPrimary` / `GetCenterAll` (`chrome.system.display.getInfo`);
+  content scripts have no access to these APIs, which is the reason this worker exists. (2) Subscribes
+  to `chrome.windows.onBoundsChanged` and `chrome.system.display.onDisplayChanged` and pings the
+  affected tabs (`GeometryChanged`) so content recomputes the pan. This event-driven push replaces
+  constant polling, so the worker can idle. Note: `onBoundsChanged` fires only on committed bounds,
+  so the pan updates when a move/resize finishes, not continuously during a drag.
 - **`popup.html` + `popup.js`** — serves as **both** the toolbar popup and the options page
   (`options_ui`). Builds the settings UI dynamically and renders the monitor preview.
 

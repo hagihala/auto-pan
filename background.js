@@ -44,3 +44,19 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
     return true;
 });
+
+function notifyTabs(tabs) {
+    for (const tab of tabs) {
+        chrome.tabs.sendMessage(tab.id, { msg: 'GeometryChanged' }).catch(() => { }); // no content script / restricted page
+    }
+}
+
+// Window moved or resized (committed): recompute pan for tabs in that window.
+chrome.windows.onBoundsChanged.addListener(window => {
+    chrome.tabs.query({ windowId: window.id }).then(notifyTabs);
+});
+
+// Display configuration changed: the multi-monitor reference moves, so recompute for all tabs.
+chrome.system.display.onDisplayChanged.addListener(() => {
+    chrome.tabs.query({}).then(notifyTabs);
+});

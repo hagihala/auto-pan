@@ -14,23 +14,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
       - id: variables
         run: |
-          REPOSITORY_NAME=${GITHUB_REPOSITORY#$GITHUB_REPOSITORY_OWNER/}
-          VERSION=$(cat manifest.json | jq -r .version)
-          echo "ZIPFILE_NAME=/tmp/${REPOSITORY_NAME}-${VERSION}.zip" >> $GITHUB_OUTPUT
+          VERSION=$(jq -r .version package.json)
           echo "TAG=v${VERSION}" >> $GITHUB_OUTPUT
 
       - name: zip
-        run: zip -r "${{ steps.variables.outputs.ZIPFILE_NAME }}" * -x browser_specific_settings.json
-    
+        run: pnpm zip
+
       - name: remove release and tag if exists
         run: |
           gh release delete ${{ steps.variables.outputs.TAG }} --cleanup-tag --yes || true
-          git push --delete origin tag ${{ steps.variables.outputs.TAG }}
+          git push --delete origin tag ${{ steps.variables.outputs.TAG }} || true
 
       - uses: softprops/action-gh-release@v2
         with:
-          files: ${{ steps.variables.outputs.ZIPFILE_NAME }}
+          files: .output/*.zip
           tag_name: ${{ steps.variables.outputs.TAG }}
           generate_release_notes: true

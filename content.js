@@ -14,12 +14,9 @@ function main(common) {
 
             setPannerOrStereoPanner();
 
-            clearInterval(interval);
             if (enabled) {
-                interval = setInterval(() => {
-                    addEventListenerToAllMedia();
-                    updatePan();
-                }, 100);
+                scanExistingMedia();
+                updatePan();
             } else {
                 resetPan();
             }
@@ -74,12 +71,44 @@ function main(common) {
         panner.connect(gain);
     }
 
-    function addEventListenerToAllMedia() {
-        for (const media of document.querySelectorAll('video:not([_auto-pan]), audio:not([_auto-pan])')) {
-            if (!sources.has(media)) {
-                context.resume().then(() => {
-                    setMediaElementSource(media);
-                });
+    function scanExistingMedia() {
+        for (const media of document.querySelectorAll('video, audio')) {
+            attemptAttach(media);
+        }
+    }
+
+    function observeMedia() {
+        new MutationObserver(mutations => {
+            for (const mutation of mutations) {
+                for (const node of mutation.addedNodes) {
+                    if (node.nodeType !== Node.ELEMENT_NODE) {
+                        continue;
+                    }
+                    if (node.matches('video, audio')) {
+                        attemptAttach(node);
+                    }
+                    for (const media of node.querySelectorAll('video, audio')) {
+                        attemptAttach(media);
+                    }
+                }
+            }
+        }).observe(document, { childList: true, subtree: true });
+    }
+
+    function attemptAttach(media) {
+        if (!enabled || media.hasAttribute('_auto-pan') || sources.has(media)) {
+            return;
+        }
+
+        context.resume().then(() => {
+            setMediaElementSource(media);
+        });
+
+        // The element may not have a source yet; retry once it starts loading/playing.
+        if (!media.hasAttribute('_auto-pan-pending')) {
+            media.setAttribute('_auto-pan-pending', '');
+            for (const event of ['loadstart', 'loadedmetadata', 'play']) {
+                media.addEventListener(event, () => attemptAttach(media), { once: true });
             }
         }
     }
@@ -249,9 +278,16 @@ function main(common) {
     gain.connect(context.destination);
     let panner;
     let sources = new Map();
-    let interval;
 
     chrome.storage.onChanged.addListener(loadSettings);
 
+    // background pings when the window bounds or display configuration change.
+    chrome.runtime.onMessage.addListener(message => {
+        if (message.msg === 'GeometryChanged') {
+            updatePan();
+        }
+    });
+
+    observeMedia();
     loadSettings();
 }

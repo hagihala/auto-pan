@@ -25,6 +25,23 @@ Click on the extension icon in the toolbar to open the popup and configure:
 - **Multi-Monitor**: Calculate pan position relative to the primary display.
 - **Multi-Monitor (All)**: Calculate pan position relative to the entire bounds of all combined displays.
 
+## Development
+
+Built with TypeScript and [WXT](https://wxt.dev/). Requires [pnpm](https://pnpm.io/).
+
+```sh
+pnpm install     # also generates .wxt/ types
+pnpm dev         # dev mode with auto-reload
+pnpm build       # production build to .output/chrome-mv3/
+pnpm test        # unit tests (Vitest)
+pnpm check       # lint + format (Biome)
+pnpm compile     # typecheck
+pnpm zip         # release zip
+```
+
+To load a production build manually: `pnpm build`, then "Load unpacked" the `.output/chrome-mv3/`
+directory via `chrome://extensions` (Developer mode).
+
 ## Supported Languages
 *   English (en)
 *   Japanese (ja)

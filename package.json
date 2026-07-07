@@ -1,0 +1,25 @@
+{
+    "name": "auto-pan",
+    "version": "1.14.5",
+    "private": true,
+    "type": "module",
+    "packageManager": "pnpm@11.10.0",
+    "scripts": {
+        "dev": "wxt",
+        "build": "wxt build",
+        "zip": "wxt zip",
+        "compile": "wxt prepare && tsc --noEmit",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "check": "biome check .",
+        "check:fix": "biome check --write .",
+        "postinstall": "wxt prepare"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "^2.5.2",
+        "@types/chrome": "^0.2.2",
+        "typescript": "^6.0.3",
+        "vitest": "^4.1.9",
+        "wxt": "^0.20.27"
+    }
+}

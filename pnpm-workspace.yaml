@@ -1,0 +1,7 @@
+allowBuilds:
+  esbuild: true
+  spawn-sync: false
+# Pin to 1.1.4: the 1.1.5 release has no provenance attestation and trips
+# pnpm's trust-downgrade check (wxt requires ^1.1.3, so 1.1.4 satisfies it).
+overrides:
+  "@webext-core/isolated-element": 1.1.4
